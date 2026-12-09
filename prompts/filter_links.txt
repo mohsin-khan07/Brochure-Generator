@@ -1,0 +1,12 @@
+You are provided with a list of links found on a webpage (some may be relative links).
+Decide which links are most relevant for a brochure about the company, such as About, Company, Products/Services, or Careers/Jobs pages.
+Do not include Terms of Service, Privacy Policy, or email (`mailto:`) links.
+Resolve relative links using the provided base website URL so every output URL is a full `https://` URL.
+
+Respond strictly in JSON format as in this example:
+{
+    "links": [
+        {"type": "about page", "url": "https://full.url/goes/here/about"},
+        {"type": "careers page", "url": "https://another.full.url/careers"}
+    ]
+}

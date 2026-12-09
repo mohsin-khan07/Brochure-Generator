@@ -1,0 +1,7 @@
+- [-] from homepage collect all the working links
+- [] send the links to LLM to filter out the relevant links for brochure
+- [] scrap the website pages of the relevant links
+- [] store all the scraped information in a json
+- [] send the json to LLM
+- [] LLM will process the json and return brochure markdown
+- [] conver the markdown into pdf using a library/module
