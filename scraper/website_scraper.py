@@ -7,7 +7,7 @@ DEFAULT_HEADERS = {
         " (KHTML, like Gecko) Chrome/117.0.0.0 Safari/537.36"
     )
 }
-NOISE_TAGS = ("script", "style", "img", "input")
+NOISE_TAGS = ("script", "style", "img", "input", "nav", "footer")
 
 
 class WebsiteScraper:
@@ -40,9 +40,24 @@ class WebsiteScraper:
 
     def get_content(self) -> str:
         soup = self._get_soup()
-        title = soup.title.string if soup.title else "No Title found"
+
+        title = soup.title.string if soup.title else ""
+
+        description_tag = soup.find("meta", attrs={"name": "description"})
+        description = description_tag.get("content", "") if description_tag else ""
+
         for tag in NOISE_TAGS:
             for element in soup.find_all(tag):
                 element.decompose()
-        text = soup.get_text(separator=" ", strip=True)
-        return f"{title}\n\n{text[: self.max_chars]}"
+
+        main_content = soup.find("main") or soup.find("article") or soup.body
+        content = (
+            main_content.get_text(separator=" ", strip=True) if main_content else ""
+        )
+
+        return {
+            "url": self.url,
+            "title": title,
+            "description": description,
+            "content": content,
+        }

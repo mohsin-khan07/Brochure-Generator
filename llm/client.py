@@ -2,6 +2,8 @@ import os
 from dotenv import load_dotenv
 from openai import OpenAI
 from scraper.website_scraper import WebsiteScraper
+from pathlib import Path
+import json
 
 load_dotenv()
 api_key = os.getenv("GEMINI_API_KEY")
@@ -10,13 +12,45 @@ api_key = os.getenv("GEMINI_API_KEY")
 gemini_client = OpenAI(
     base_url="https://generativelanguage.googleapis.com/v1beta/openai/", api_key=api_key
 )
+model = "gemini-3.8-flash"
 
 
 def filter_relevant_links(url) -> list[str]:
     links = WebsiteScraper(url).get_links()
-    # Add logic here to filter relevant links
+
+    prompt_path = (
+        Path(__file__).resolve().parent.parent / "prompts" / "filter_links.txt"
+    )
+    filter_links_prompt = prompt_path.read_text(encoding="utf-8")
     user_prompt = f"Base URL: {url} Links:{links}"
-    return links
+
+    response = gemini_client.chat.completions.create(
+        model=model,
+        reasoning_effort="none",
+        messages=[
+            {"role": "system", "content": filter_links_prompt},
+            {"role": "user", "content": user_prompt},
+        ],
+    )
+
+    result = response.choices[0].message.content
+
+    filtered_links = (
+        result.strip()
+        .removeprefix("```json")
+        .removeprefix("```")
+        .removesuffix("```")
+        .strip()
+    )
+
+    filtered_links_json = json.loads(filtered_links)
+
+    return filtered_links_json
 
 
-# def generate_brochure():
+def generate_brochure(links):
+    prompt_path = (
+        Path(__file__).resolve().parent.parent / "prompt" / "brochure_prompt.txt"
+    )
+    brochure_prompt = prompt_path.read_text(encoding="utf-8")
+    user_prompt = ""

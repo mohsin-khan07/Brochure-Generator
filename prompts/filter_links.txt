@@ -6,7 +6,7 @@ Resolve relative links using the provided base website URL so every output URL i
 Respond strictly in JSON format as in this example:
 {
     "links": [
-        {"type": "about page", "url": "https://full.url/goes/here/about"},
-        {"type": "careers page", "url": "https://another.full.url/careers"}
+        "https://full.url/goes/here/about",
+        "https://another.full.url/careers",
     ]
 }
