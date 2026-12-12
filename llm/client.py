@@ -48,9 +48,22 @@ def filter_relevant_links(url) -> list[str]:
     return filtered_links_json
 
 
-def generate_brochure(links):
+def brochure_generator(website_content):
     prompt_path = (
-        Path(__file__).resolve().parent.parent / "prompt" / "brochure_prompt.txt"
+        Path(__file__).resolve().parent.parent / "prompts" / "brochure_prompt.txt"
     )
     brochure_prompt = prompt_path.read_text(encoding="utf-8")
-    user_prompt = ""
+    user_prompt = f"Website Content: {website_content}"
+
+    response = gemini_client.chat.completions.create(
+        model=model,
+        reasoning_effort="none",
+        messages=[
+            {"role": "system", "content": brochure_prompt},
+            {"role": "user", "content": user_prompt},
+        ],
+    )
+
+    brochure_md = response.choices[0].message.content
+
+    return brochure_md
